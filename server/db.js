@@ -2,18 +2,25 @@ import Database from "better-sqlite3"
 import { fileURLToPath } from "node:url"
 import path from "node:path"
 import fs from "node:fs"
+import os from "node:os"
 import { seedPracticeDemoData } from "./seed-demo.js"
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const dataDir = path.join(__dirname, "data")
-const uploadsDir = path.join(__dirname, "uploads")
+const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME)
+const storageRoot = isServerless ? path.join(os.tmpdir(), "ca-work-tracker") : __dirname
+const dataDir = path.join(storageRoot, "data")
+const uploadsDir = path.join(storageRoot, "uploads")
 fs.mkdirSync(dataDir, { recursive: true })
 fs.mkdirSync(uploadsDir, { recursive: true })
 
 export const UPLOADS_DIR = uploadsDir
 
 export const db = new Database(path.join(dataDir, "ca_work_tracker.db"))
-db.pragma("journal_mode = WAL")
+try {
+  db.pragma("journal_mode = WAL")
+} catch {
+  // ignore if WAL is unavailable on ephemeral storage
+}
 db.pragma("foreign_keys = ON")
 
 db.exec(`

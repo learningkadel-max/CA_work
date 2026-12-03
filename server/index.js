@@ -21,7 +21,9 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const PORT = process.env.PORT || 4000
 const FIRM_NAME = process.env.FIRM_NAME || "Your CA Firm"
-const PORTAL_URL = process.env.PORTAL_URL || "http://localhost:5173"
+const PORTAL_URL =
+  process.env.PORTAL_URL ||
+  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:5173")
 
 seed()
 
@@ -832,6 +834,10 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ error: "Something went wrong on the server" })
 })
 
-app.listen(PORT, () => {
-  console.log(`CA Work Tracker API running on http://localhost:${PORT}`)
-})
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`CA Work Tracker API running on http://localhost:${PORT}`)
+  })
+}
+
+export default app
