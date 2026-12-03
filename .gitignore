@@ -12,6 +12,10 @@ dist
 dist-ssr
 *.local
 
+# App data (SQLite DB + uploaded files)
+server/data/
+server/uploads/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
